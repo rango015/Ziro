@@ -93,9 +93,11 @@ td.hl{background:rgba(155,231,176,.15)}
       <option value="1" selected>Glas: svaka sekunda</option>
       <option value="5">Glas: svakih 5 s</option>
       <option value="10">Glas: svakih 10 s</option>
+      <option value="-1">Samo zvučni signal (beep)</option>
       <option value="0">Glas: isključen</option>
     </select>
   </div>
+  <button id="test" style="min-height:40px;padding:.4rem 1.2rem;font-size:.9rem">Test zvuka</button>
   <div id="status"></div>
 
   <table id="scale">
@@ -144,6 +146,24 @@ td.hl{background:rgba(155,231,176,.15)}
     return voices.find(v => v.lang.replace('_','-').toLowerCase() === lang.toLowerCase())
         || voices.find(v => v.lang.toLowerCase().startsWith(base)) || null;
   }
+  // ---- zvučni signal (rezervno, ne zavisi od glasova na uređaju) ----
+  let actx = null;
+  function unlockAudio() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+  }
+  function beep(freq = 880, dur = 0.12) {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.4, actx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur + 0.02);
+  }
+
   // Mobilni browseri su osetljivi na govor: (1) objekat izgovora mora ostati u
   // promenljivoj dok se izgovara, inače ga Chrome "pokupi" i utihne; (2) odmah posle
   // cancel() novi govor se često izgubi, pa se kratko sačeka.
@@ -153,7 +173,9 @@ td.hl{background:rgba(155,231,176,.15)}
     const speakNow = () => {
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = langSel.value;
-      const v = pickVoice(langSel.value); if (v) u.voice = v;
+      const v = pickVoice(langSel.value) || voices.find(x => x.default) || voices[0] || null;
+      try { if (v) { u.voice = v; u.lang = v.lang; } } catch (e) {}   // nema našeg jezika -> bilo koji glas, bolje od tišine
+      u.volume = 1;
       u.rate = 1.15;                       // malo brže, da broj stane u sekundu
       currentUtterance = u;
       try { synth.resume(); } catch (e) {} // iOS ponekad ostane "pauziran"
@@ -167,9 +189,12 @@ td.hl{background:rgba(155,231,176,.15)}
     }
   }
   function checkVoice() {
-    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor.'; return; }
-    statusEl.textContent = pickVoice(langSel.value) ? ''
-      : 'Nema glasa za taj jezik na uređaju — izaberi drugi jezik.';
+    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo zvučni signal" ili otvori fajl u Chrome-u/Safariju.'; return; }
+    const v = pickVoice(langSel.value);
+    statusEl.textContent = voices.length === 0
+      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo zvučni signal".'
+      : v ? 'Glas: ' + v.name + ' (' + v.lang + ')'
+          : 'Nema glasa za taj jezik, koristim: ' + (voices.find(x => x.default) || voices[0]).name;
   }
 
   // ---- ekran ne zaspi tokom testa; vibracija kad izmeriš ----
@@ -191,6 +216,7 @@ td.hl{background:rgba(155,231,176,.15)}
 
   function start() {
     resultEl.style.display = 'none';
+    unlockAudio();                      // otključava zvuk (mobilni browseri traže dodir)
     if (synth) say('');                 // otključava govor (mobilni browseri)
     setPhase('prep');
     keepAwake();
@@ -222,7 +248,8 @@ td.hl{background:rgba(155,231,176,.15)}
       const every = +everySel.value;
       if (sec > lastSpoken) {
         lastSpoken = sec;
-        if (every && sec % every === 0) say(sec);
+        if (every === -1) beep(sec % 10 === 0 ? 1320 : 880);   // viši ton na svakih 10 s
+        else if (every && sec % every === 0) say(sec);
       }
     }
   }
@@ -267,6 +294,12 @@ td.hl{background:rgba(155,231,176,.15)}
   }
 
   // ---- događaji ----
+  $('test').onclick = () => {
+    unlockAudio(); beep();
+    setTimeout(() => say(langSel.value === 'de-AT' ? 'Eins, zwei, drei' :
+      langSel.value === 'en-US' ? 'One, two, three' : 'Jedan, dva, tri'), 300);
+    checkVoice();
+  };
   mainBtn.onclick = () => (phase === 'idle' || phase === 'res') ? start() : abort();
   circle.onclick = stopTest;
   circle.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stopTest(); } };

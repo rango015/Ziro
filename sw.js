@@ -1,5 +1,5 @@
 // Service worker: kešira fajlove da aplikacija radi i bez interneta.
-const CACHE = 'ziro-bolt-v2';
+const CACHE = 'ziro-bolt-v3';
 const FILES = ['./ZIRO_BOLT_test.html', './manifest.webmanifest', './icon.svg',
                './icon-180.png', './icon-192.png', './icon-512.png'];
 
