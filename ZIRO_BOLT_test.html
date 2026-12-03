@@ -2,14 +2,23 @@
 <html lang="sr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020b1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZIRO BOLT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>ZIRO · BOLT test disanja</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;min-height:100%;background:#020b1a;
   font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6f5ff}
-#app{min-height:100vh;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:1.2rem;padding:1.2rem}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1.2rem;
+  padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom))}
 
 #brand{font-size:clamp(38px,11vw,60px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;
   text-shadow:0 0 40px rgba(90,160,255,.45),0 0 90px rgba(60,130,240,.22)}
@@ -30,7 +39,8 @@ html,body{width:100%;min-height:100%;background:#020b1a;
 #num{font-size:clamp(64px,20vw,110px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
 #unit{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,225,255,.7);margin-top:.3rem}
 
-button,select{font:inherit;color:#e6f5ff;background:rgba(100,170,255,.14);
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,select{min-height:48px;font:inherit;color:#e6f5ff;background:rgba(100,170,255,.14);
   border:1px solid rgba(120,175,255,.35);border-radius:999px;padding:.7rem 1.8rem;
   font-size:1rem;cursor:pointer}
 button:hover{background:rgba(100,170,255,.28)}
@@ -149,6 +159,12 @@ td.hl{background:rgba(155,231,176,.15)}
       : 'Nema glasa za taj jezik na uređaju — izaberi drugi jezik.';
   }
 
+  // ---- ekran ne zaspi tokom testa; vibracija kad izmeriš ----
+  let wake = null;
+  async function keepAwake() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function releaseWake() { if (wake) { wake.release().catch(()=>{}); wake = null; } }
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
   // ---- stanje ----
   let phase = 'idle';   // idle | prep | run | res
   let t0 = 0, lastSpoken = 0, timer = null;
@@ -164,6 +180,7 @@ td.hl{background:rgba(155,231,176,.15)}
     resultEl.style.display = 'none';
     if (synth) say('');                 // otključava govor (mobilni browseri)
     setPhase('prep');
+    keepAwake();
     t0 = performance.now(); lastSpoken = 0;
     instr.textContent = t('prep');
     say(t('prep'));
@@ -180,6 +197,7 @@ td.hl{background:rgba(155,231,176,.15)}
         instr.textContent = t('stop');
         numEl.textContent = 0;
         say(t('go'));
+        buzz(80);
       } else {
         numEl.textContent = Math.ceil((PREP_MS - ms) / 1000);
       }
@@ -203,6 +221,8 @@ td.hl{background:rgba(155,231,176,.15)}
     synth && synth.cancel();
     numEl.textContent = sec;
     setPhase('res');
+    releaseWake();
+    buzz([60,40,60]);
     instr.textContent = t('done');
     showResult(sec);
   }
@@ -212,6 +232,7 @@ td.hl{background:rgba(155,231,176,.15)}
     synth && synth.cancel();
     numEl.textContent = 0;
     setPhase('idle');
+    releaseWake();
     instr.textContent = t('idle');
   }
 
@@ -237,6 +258,9 @@ td.hl{background:rgba(155,231,176,.15)}
   circle.onclick = stopTest;
   circle.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stopTest(); } };
   langSel.onchange = () => { checkVoice(); if (phase === 'idle') instr.textContent = t('idle'); };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
 
   instr.textContent = t('idle');
   setTimeout(checkVoice, 400); checkVoice();
