@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020b1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZIRO Buteyko">
+<title>ZIRO · Buteyko disanje</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;background:#020b1a;-webkit-text-size-adjust:100%;touch-action:manipulation;
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6f5ff}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1rem;
+  padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom))}
+
+#brand{font-size:clamp(38px,11vw,60px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  text-shadow:0 0 40px rgba(90,160,255,.45),0 0 90px rgba(60,130,240,.22)}
+#tagline{font-size:clamp(12px,3.4vw,15px);letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(190,225,255,.85);margin-top:-.9rem}
+
+/* Krug koji diše */
+#stage{width:min(70vw,290px);aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center}
+#ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(120,175,255,.22)}
+#orb{position:absolute;inset:0;border-radius:50%;transform:scale(.5);
+  border:2px solid rgba(170,222,255,.9);background:rgba(100,170,255,.16);
+  transition:background .3s,border-color .3s}
+#orb.out{border-color:rgba(140,235,205,.9);background:rgba(120,230,190,.14)}
+#orb.hold{border-color:rgba(255,214,140,.8);background:rgba(255,214,140,.10)}
+#center{position:relative;text-align:center;pointer-events:none}
+#num{font-size:clamp(60px,19vw,100px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+#label{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(200,232,255,.85);margin-top:.25rem}
+
+#meta{font-size:.85rem;color:rgba(190,225,255,.7);min-height:1.2em;text-align:center}
+
+/* Izbor odnosa */
+.row{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:100%;max-width:340px}
+.row .t{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,225,255,.7)}
+.seg{display:flex;gap:.4rem;width:100%;justify-content:center}
+.seg button{flex:1;min-width:0;min-height:46px;padding:0;border-radius:12px;font-size:1.05rem}
+.seg button.on{background:rgba(120,190,255,.38);border-color:rgba(190,230,255,.9);font-weight:600}
+.seg.small button{min-height:40px;font-size:.95rem}
+
+#ratio{font-size:1.6rem;font-weight:600;letter-spacing:.12em}
+#presets{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;max-width:340px}
+#presets button{min-height:36px;padding:.2rem .8rem;font-size:.85rem}
+#presets button.on{background:rgba(120,190,255,.38);border-color:rgba(190,230,255,.9)}
+
+button,select{font:inherit;color:#e6f5ff;background:rgba(100,170,255,.14);
+  border:1px solid rgba(120,175,255,.35);border-radius:999px;padding:.7rem 1.6rem;
+  font-size:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover{background:rgba(100,170,255,.28)}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+select{min-height:44px;padding:.45rem 1rem;font-size:.85rem;max-width:90vw}
+select option{background:#06142b}
+
+#buttons{display:flex;gap:.8rem}
+button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-height:50px}
+#opts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+#status{font-size:.78rem;color:rgba(190,225,255,.65);min-height:1.1em;text-align:center;max-width:340px}
+#note{max-width:340px;font-size:.72rem;line-height:1.5;color:rgba(190,225,255,.55);text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="brand">ZIRO</div>
+  <div id="tagline">Buteyko disanje</div>
+
+  <div id="stage">
+    <div id="ring"></div>
+    <div id="orb"></div>
+    <div id="center">
+      <div id="num">3 : 6</div>
+      <div id="label">Spremno</div>
+    </div>
+  </div>
+  <div id="meta">&nbsp;</div>
+
+  <div id="ratio">3 : 6</div>
+
+  <div id="presets"></div>
+
+  <div class="row"><div class="t">Udah (sekundi)</div><div class="seg" id="segIn"></div></div>
+  <div class="row"><div class="t">Izdah (sekundi)</div><div class="seg" id="segOut"></div></div>
+  <div class="row"><div class="t">Pauza posle izdaha</div><div class="seg small" id="segHold"></div></div>
+
+  <div id="buttons">
+    <button id="main">Start</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <div id="opts">
+    <select id="lang" aria-label="Jezik glasa">
+      <option value="sr-RS">Srpski</option>
+      <option value="hr-HR">Hrvatski</option>
+      <option value="de-AT">Deutsch</option>
+      <option value="en-US">English</option>
+    </select>
+    <select id="voice" aria-label="Zvuk">
+      <option value="full" selected>Glas: reč + brojevi</option>
+      <option value="nums">Glas: samo brojevi</option>
+      <option value="words">Glas: samo udah/izdah</option>
+      <option value="beep">Samo zvučni signal</option>
+      <option value="off">Bez zvuka</option>
+    </select>
+    <select id="dur" aria-label="Trajanje vežbe">
+      <option value="3">3 min</option>
+      <option value="5" selected>5 min</option>
+      <option value="10">10 min</option>
+      <option value="15">15 min</option>
+      <option value="0">Bez limita</option>
+    </select>
+  </div>
+  <button id="test" style="min-height:40px;padding:.4rem 1.2rem;font-size:.9rem">Test zvuka</button>
+  <div id="status"></div>
+
+  <div id="note">
+    Diši <b>kroz nos</b>, tiho i lagano — udah i izdah treba da budu mali, ne duboki.
+    Prekini ako ti se zavrti u glavi ili osetiš nelagodu; ne forsiraj. Ako imaš astmu, srčanu
+    ili drugu bolest, dogovori vežbu sa lekarom. Dokazi za Buteyko metodu su
+    <b>preliminarni</b> (neka istraživanja pokazuju bolju kontrolu simptoma astme, ali ne i
+    bolju funkciju pluća) — koristi je kao vežbu opuštanja, ne kao lek.
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const orb=$('orb'), numEl=$('num'), labelEl=$('label'), metaEl=$('meta'), ratioEl=$('ratio'),
+        mainBtn=$('main'), resetBtn=$('reset'), langSel=$('lang'), voiceSel=$('voice'),
+        durSel=$('dur'), statusEl=$('status');
+
+  const WORDS = {
+    'sr-RS': {in:'Udah', out:'Izdah', hold:'Pauza', ready:'Spremno', done:'Gotovo'},
+    'hr-HR': {in:'Udah', out:'Izdah', hold:'Pauza', ready:'Spremno', done:'Gotovo'},
+    'de-AT': {in:'Einatmen', out:'Ausatmen', hold:'Pause', ready:'Bereit', done:'Fertig'},
+    'en-US': {in:'Inhale', out:'Exhale', hold:'Hold', ready:'Ready', done:'Done'}
+  };
+  const W = k => WORDS[langSel.value][k];
+
+  // ---- podešavanja (pamte se u browseru) ----
+  const cfg = Object.assign({inh:3, out:6, hold:0}, (() => {
+    try { return JSON.parse(localStorage.getItem('ziro_buteyko') || '{}'); } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem('ziro_buteyko', JSON.stringify(
+    {inh:cfg.inh, out:cfg.out, hold:cfg.hold, lang:langSel.value, voice:voiceSel.value, dur:durSel.value})); } catch (e) {} };
+  try {
+    const sv = JSON.parse(localStorage.getItem('ziro_buteyko') || '{}');
+    if (sv.lang) langSel.value = sv.lang;
+    if (sv.voice) voiceSel.value = sv.voice;
+    if (sv.dur) durSel.value = sv.dur;
+  } catch (e) {}
+
+  // ---- izbor odnosa: dugmad 1-6 (udah, izdah) i 0-5 (pauza) ----
+  function makeSeg(el, from, to, key) {
+    el.innerHTML = '';
+    for (let n = from; n <= to; n++) {
+      const b = document.createElement('button');
+      b.textContent = n; b.dataset.v = n;
+      b.onclick = () => { if (running) return; cfg[key] = n; refresh(); };
+      el.appendChild(b);
+    }
+  }
+  makeSeg($('segIn'), 1, 6, 'inh');
+  makeSeg($('segOut'), 1, 6, 'out');
+  makeSeg($('segHold'), 0, 5, 'hold');
+
+  const PRESETS = [[2,4],[3,5],[3,6],[4,6],[4,4],[5,5],[3,3],[6,6]];
+  PRESETS.forEach(([i, o]) => {
+    const b = document.createElement('button');
+    b.textContent = i + ':' + o; b.dataset.i = i; b.dataset.o = o;
+    b.onclick = () => { if (running) return; cfg.inh = i; cfg.out = o; refresh(); };
+    $('presets').appendChild(b);
+  });
+
+  function refresh() {
+    document.querySelectorAll('#segIn button').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.inh));
+    document.querySelectorAll('#segOut button').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.out));
+    document.querySelectorAll('#segHold button').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg.hold));
+    document.querySelectorAll('#presets button').forEach(b =>
+      b.classList.toggle('on', +b.dataset.i === cfg.inh && +b.dataset.o === cfg.out && cfg.hold === 0));
+    const txt = cfg.inh + ' : ' + cfg.out + (cfg.hold ? ' + ' + cfg.hold : '');
+    ratioEl.textContent = txt;
+    if (!running && elapsedBefore === 0) { numEl.textContent = txt; labelEl.textContent = W('ready'); }
+    save();
+  }
+
+  // ---- stanje ----
+  let running = false, startedAt = 0, elapsedBefore = 0, lastKey = '', timer = null;
+  const elapsed = () => elapsedBefore + (running ? performance.now() - startedAt : 0);
+  const setControls = () => {
+    document.querySelectorAll('.seg button, #presets button').forEach(b => b.disabled = running);
+    durSel.disabled = running;
+  };
+
+  // ---- glas ----
+  const synth = window.speechSynthesis;
+  let voices = [];
+  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
+  if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+  function pickVoice(lang) {
+    const base = lang.split('-')[0].toLowerCase();
+    return voices.find(v => v.lang.replace('_','-').toLowerCase() === lang.toLowerCase())
+        || voices.find(v => v.lang.toLowerCase().startsWith(base)) || null;
+  }
+  // Objekat izgovora mora ostati u promenljivoj (Chrome ga inače "pokupi" i utihne);
+  // posle cancel() se čeka kratko jer se novi govor inače često izgubi na telefonima.
+  let currentUtterance = null;
+  function say(text) {
+    if (!synth) return;
+    const speakNow = () => {
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = langSel.value;
+      const v = pickVoice(langSel.value) || voices.find(x => x.default) || voices[0] || null;
+      try { if (v) { u.voice = v; u.lang = v.lang; } } catch (e) {}
+      u.volume = 1; u.rate = 1.1;
+      currentUtterance = u;
+      try { synth.resume(); } catch (e) {}
+      synth.speak(u);
+    };
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(speakNow, 60); }
+    else speakNow();
+  }
+  function checkVoice() {
+    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo zvučni signal".'; return; }
+    const v = pickVoice(langSel.value);
+    statusEl.textContent = voices.length === 0
+      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo zvučni signal".'
+      : v ? 'Glas: ' + v.name + ' (' + v.lang + ')'
+          : 'Nema glasa za taj jezik, koristim: ' + (voices.find(x => x.default) || voices[0]).name;
+  }
+
+  // ---- zvučni signal (rezerva, ne zavisi od glasova) ----
+  let actx = null;
+  function unlockAudio() {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  }
+  function beep(freq = 880, dur = 0.12) {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.4, actx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur + 0.02);
+  }
+
+  // ---- ekran ne zaspi + vibracija ----
+  let wake = null;
+  async function keepAwake() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function releaseWake() { if (wake) { wake.release().catch(()=>{}); wake = null; } }
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  // ---- glavna logika: sat je glavni, sve ostalo se računa iz njega ----
+  const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  function tick() {
+    const ms = elapsed();
+    const limitMin = +durSel.value;
+    if (limitMin && ms >= limitMin * 60000) { finish(); return; }
+
+    const IN = cfg.inh * 1000, OUT = cfg.out * 1000, HOLD = cfg.hold * 1000;
+    const L = IN + OUT + HOLD;
+    const cycle = Math.floor(ms / L);        // koji ciklus po redu
+    const w = ms - cycle * L;                // gde smo unutar ciklusa
+    let phase, ph, dur;
+    if (w < IN)            { phase = 'in';   ph = w;           dur = IN; }
+    else if (w < IN + OUT) { phase = 'out';  ph = w - IN;      dur = OUT; }
+    else                   { phase = 'hold'; ph = w - IN - OUT; dur = HOLD; }
+
+    const sec = Math.min(Math.floor(ph / 1000) + 1, Math.round(dur / 1000));
+    const scale = phase === 'in' ? 0.5 + 0.5 * (ph / dur)
+                : phase === 'out' ? 1 - 0.5 * (ph / dur) : 0.5;
+    orb.style.transform = 'scale(' + scale.toFixed(3) + ')';
+    orb.className = phase === 'out' ? 'out' : phase === 'hold' ? 'hold' : '';
+    numEl.textContent = sec;
+    labelEl.textContent = W(phase);
+    metaEl.textContent = fmt(ms) + (limitMin ? ' / ' + limitMin + ':00' : '') + ' · ciklus ' + (cycle + 1);
+
+    const key = cycle + '-' + phase + '-' + sec;
+    if (key !== lastKey) {
+      lastKey = key;
+      const mode = voiceSel.value, first = sec === 1;
+      if (first) buzz(30);
+      if (mode === 'full')       say(first ? W(phase) : sec);
+      else if (mode === 'nums')  say(sec);
+      else if (mode === 'words') { if (first) say(W(phase)); }
+      else if (mode === 'beep')  beep(first ? (phase === 'in' ? 1100 : 700) : 880, first ? 0.2 : 0.08);
+    }
+  }
+
+  function finish() {
+    const ms = elapsed();
+    running = false; clearInterval(timer);
+    synth && synth.cancel();
+    elapsedBefore = 0; lastKey = '';
+    mainBtn.textContent = 'Start';
+    numEl.textContent = '✓'; labelEl.textContent = W('done');
+    orb.style.transform = 'scale(.5)'; orb.className = '';
+    metaEl.textContent = 'Završeno: ' + fmt(ms);
+    setControls(); releaseWake(); buzz([60, 40, 60]);
+    if (voiceSel.value !== 'off' && voiceSel.value !== 'beep') say(W('done'));
+    else if (voiceSel.value === 'beep') beep(1320, 0.4);
+  }
+
+  function reset() {
+    running = false; clearInterval(timer);
+    synth && synth.cancel();
+    elapsedBefore = 0; lastKey = '';
+    mainBtn.textContent = 'Start';
+    orb.style.transform = 'scale(.5)'; orb.className = '';
+    metaEl.innerHTML = '&nbsp;';
+    setControls(); releaseWake(); refresh();
+  }
+
+  mainBtn.onclick = () => {
+    if (running) {                          // pauza
+      elapsedBefore = elapsed(); running = false; clearInterval(timer);
+      synth && synth.cancel(); releaseWake();
+      mainBtn.textContent = 'Nastavi'; setControls();
+      return;
+    }
+    unlockAudio();
+    if (synth && elapsedBefore === 0) say('');    // otključava govor na telefonu
+    running = true; startedAt = performance.now();
+    mainBtn.textContent = 'Pauza'; setControls(); keepAwake();
+    timer = setInterval(tick, 40); tick();
+  };
+  resetBtn.onclick = reset;
+  $('test').onclick = () => {
+    unlockAudio(); beep();
+    setTimeout(() => say(langSel.value === 'de-AT' ? 'Einatmen, zwei, drei' :
+      langSel.value === 'en-US' ? 'Inhale, two, three' : 'Udah, dva, tri'), 300);
+    checkVoice();
+  };
+  langSel.onchange = () => { checkVoice(); if (!running && elapsedBefore === 0) refresh(); save(); };
+  voiceSel.onchange = save; durSel.onchange = save;
+
+  refresh();
+  setTimeout(checkVoice, 400); checkVoice();
+})();
+</script>
+</body>
+</html>
