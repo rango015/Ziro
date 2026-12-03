@@ -90,8 +90,8 @@ td.hl{background:rgba(155,231,176,.15)}
       <option value="en-US">English</option>
     </select>
     <select id="every" aria-label="Koliko često govori">
-      <option value="1">Glas: svaka sekunda</option>
-      <option value="5" selected>Glas: svakih 5 s</option>
+      <option value="1" selected>Glas: svaka sekunda</option>
+      <option value="5">Glas: svakih 5 s</option>
       <option value="10">Glas: svakih 10 s</option>
       <option value="0">Glas: isključen</option>
     </select>
@@ -144,14 +144,27 @@ td.hl{background:rgba(155,231,176,.15)}
     return voices.find(v => v.lang.replace('_','-').toLowerCase() === lang.toLowerCase())
         || voices.find(v => v.lang.toLowerCase().startsWith(base)) || null;
   }
+  // Mobilni browseri su osetljivi na govor: (1) objekat izgovora mora ostati u
+  // promenljivoj dok se izgovara, inače ga Chrome "pokupi" i utihne; (2) odmah posle
+  // cancel() novi govor se često izgubi, pa se kratko sačeka.
+  let currentUtterance = null;
   function say(text) {
     if (!synth) return;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = langSel.value;
-    const v = pickVoice(langSel.value); if (v) u.voice = v;
-    u.rate = 1.0;
-    synth.speak(u);
+    const speakNow = () => {
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = langSel.value;
+      const v = pickVoice(langSel.value); if (v) u.voice = v;
+      u.rate = 1.15;                       // malo brže, da broj stane u sekundu
+      currentUtterance = u;
+      try { synth.resume(); } catch (e) {} // iOS ponekad ostane "pauziran"
+      synth.speak(u);
+    };
+    if (synth.speaking || synth.pending) { // prethodni još traje -> prekini ga
+      synth.cancel();
+      setTimeout(speakNow, 60);
+    } else {
+      speakNow();
+    }
   }
   function checkVoice() {
     if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor.'; return; }
