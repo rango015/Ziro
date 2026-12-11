@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#020b1a">
+<meta name="theme-color" content="#0a0f26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,100 +13,233 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>ZIRO · BOLT test disanja</title>
 <style>
+/* ===== Paleta: ponoćna podloga · aqua/ljubičasta kugla · šampanj zlato ===== */
+:root{
+  --bg0:#04060f; --ink:#eef4ff; --muted:rgba(214,226,255,.62); --faint:rgba(214,226,255,.38);
+  --aqua:#36e2d0; --cyan:#5cc8ff; --violet:#8b6cff; --rose:#ff7a9a; --amber:#ffc56b; --emerald:#4fe3a1;
+  --gold-hi:#fff4d6; --gold:#e9c983; --gold-lo:#b8893f;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  --glass-br:rgba(255,255,255,.11);
+}
+/* Registrovane boje -> browser može glatko da ih animira između faza */
+@property --c1{syntax:'<color>';inherits:true;initial-value:#3a5bd9}
+@property --c2{syntax:'<color>';inherits:true;initial-value:rgba(54,226,208,.55)}
+@property --c3{syntax:'<color>';inherits:true;initial-value:#0c1240}
+@property --glow{syntax:'<color>';inherits:true;initial-value:rgba(92,140,255,.5)}
+
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;min-height:100%;background:#020b1a;
-  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6f5ff}
-#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:1.2rem;
-  padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom))}
-
-#brand{font-size:clamp(38px,11vw,60px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;
-  text-shadow:0 0 40px rgba(90,160,255,.45),0 0 90px rgba(60,130,240,.22)}
-#tagline{font-size:clamp(12px,3.4vw,15px);letter-spacing:.28em;text-transform:uppercase;
-  color:rgba(190,225,255,.85);margin-top:-1rem}
-
-#instr{min-height:3.2em;max-width:340px;text-align:center;font-size:1rem;line-height:1.5;
-  color:rgba(210,238,255,.9)}
-
-#circle{width:min(66vw,280px);aspect-ratio:1;border-radius:50%;
-  border:2px solid rgba(120,175,255,.35);background:rgba(100,170,255,.08);
-  display:flex;align-items:center;justify-content:center;flex-direction:column;
-  cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
-  transition:background .3s,border-color .3s}
-#circle.prep{border-color:rgba(255,214,140,.6);background:rgba(255,214,140,.08)}
-#circle.run{border-color:rgba(170,222,255,.9);background:rgba(100,170,255,.16)}
-#circle.res{border-color:rgba(155,231,176,.8);background:rgba(155,231,176,.1)}
-#num{font-size:clamp(64px,20vw,110px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
-#unit{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,225,255,.7);margin-top:.3rem}
-
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
-button,select{min-height:48px;font:inherit;color:#e6f5ff;background:rgba(100,170,255,.14);
-  border:1px solid rgba(120,175,255,.35);border-radius:999px;padding:.7rem 1.8rem;
-  font-size:1rem;cursor:pointer}
-button:hover{background:rgba(100,170,255,.28)}
-button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:11rem}
-select{padding:.45rem 1rem;font-size:.85rem;max-width:90vw}
-select option{background:#06142b}
+html,body{width:100%;min-height:100%;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif}
+html{background:#04050f}
+body{background:transparent;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(1100px 700px at 8% -12%,rgba(54,226,208,.16),transparent 60%),
+    radial-gradient(900px 700px at 110% 105%,rgba(139,108,255,.22),transparent 60%),
+    linear-gradient(180deg,#0a0f26 0%,#05071a 45%,#04050f 100%)}
 
-#opts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
-#status{font-size:.8rem;color:rgba(190,225,255,.7);min-height:1.1em;text-align:center}
+/* Aurora mrlje u pozadini + fino zrno (daje "papirnu" dubinu) */
+.aurora{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.a1{width:60vmax;height:60vmax;left:-22vmax;top:-26vmax;background:radial-gradient(circle,rgba(54,226,208,.35),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.a2{width:55vmax;height:55vmax;right:-24vmax;bottom:-24vmax;background:radial-gradient(circle,rgba(139,108,255,.45),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.a3{width:30vmax;height:30vmax;right:-8vmax;top:18vh;background:radial-gradient(circle,rgba(233,201,131,.16),transparent 65%);animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(6vmax,5vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-6vmax,-4vmax) scale(1.1)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-#result{max-width:340px;width:100%;text-align:center;display:none}
-#score{font-size:1.1rem;font-weight:600;margin-bottom:.3rem}
-#hist{font-size:.85rem;color:rgba(190,225,255,.75)}
+#app{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1.15rem;
+  padding:calc(1.4rem + env(safe-area-inset-top)) 1.1rem calc(1.6rem + env(safe-area-inset-bottom))}
 
-table{border-collapse:collapse;font-size:.8rem;width:100%;max-width:340px;
-  color:rgba(200,230,255,.85)}
-td{padding:.25rem .5rem;border-bottom:1px solid rgba(120,175,255,.15)}
-td:first-child{white-space:nowrap;font-weight:600}
-td.hl{background:rgba(155,231,176,.15)}
-#safety{max-width:340px;font-size:.72rem;line-height:1.5;color:rgba(190,225,255,.55);text-align:center}
+/* ===== Brend: metalno zlato ===== */
+#brand{font-size:clamp(44px,12vw,64px);font-weight:800;letter-spacing:.2em;padding-left:.2em;line-height:1;
+  background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 42%,var(--gold-lo) 58%,#f3dca6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(233,201,131,.25)) drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+#tagline{display:flex;align-items:center;gap:.8rem;margin-top:-.55rem;
+  font-size:.72rem;font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--muted)}
+#tagline::before,#tagline::after{content:"";width:34px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(233,201,131,.7))}
+#tagline::after{transform:scaleX(-1)}
+
+#instr{min-height:3em;max-width:330px;text-align:center;font-size:1rem;line-height:1.5;color:rgba(232,240,255,.88);
+  font-weight:400;letter-spacing:.01em}
+
+/* ===== Brojčanik + sjajna kugla ===== */
+#stage{position:relative;width:min(80vw,330px);aspect-ratio:1}
+#dial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#dial .tick{stroke:rgba(214,226,255,.16);stroke-width:1;stroke-linecap:round}
+#dial .tick.major{stroke:rgba(233,201,131,.55);stroke-width:1.6}
+#dial .track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:3}
+#dial #prog{fill:none;stroke:url(#gRun);stroke-width:3.4;stroke-linecap:round;
+  transition:stroke-dashoffset .12s linear}
+#stage.prep #prog{stroke:url(#gPrep)}
+#stage.res #prog{stroke:url(#gRes)}
+
+#circle{position:absolute;inset:15%;border-radius:50%;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;outline:none;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  --c1:#3a5bd9;--c2:rgba(54,226,208,.55);--c3:#0c1240;--glow:rgba(92,140,255,.5);
+  background:
+    radial-gradient(120% 90% at 50% 105%,var(--c2) 0%,transparent 55%),
+    radial-gradient(130% 130% at 32% 22%,var(--c1) 0%,var(--c3) 72%);
+  box-shadow:
+    inset 0 -22px 44px rgba(0,0,0,.5),
+    inset 0 12px 28px rgba(255,255,255,.14),
+    inset 0 0 0 1px rgba(255,255,255,.12),
+    0 34px 70px -24px var(--glow),
+    0 0 90px -14px var(--glow);
+  transition:--c1 .9s,--c2 .9s,--c3 .9s,--glow .9s,transform .18s}
+/* staklasti odsjaj gore + svetli obod dole */
+#circle::before{content:"";position:absolute;top:5%;left:17%;width:66%;height:42%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.06) 70%,transparent);
+  opacity:.5;pointer-events:none}
+#circle::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(55% 22% at 50% 96%,rgba(255,255,255,.22),transparent 70%)}
+#circle:active{transform:scale(.975)}
+#circle:focus-visible{box-shadow:0 0 0 3px rgba(233,201,131,.7),0 34px 70px -24px var(--glow)}
+#circle.prep{--c1:#f0b65d;--c2:rgba(255,122,154,.5);--c3:#3b1d0a;--glow:rgba(255,180,90,.55)}
+#circle.run{--c1:#22b8cc;--c2:rgba(139,108,255,.78);--c3:#170f4a;--glow:rgba(54,226,208,.6);
+  animation:breathe 3.2s ease-in-out infinite}
+#circle.res{--c1:#2fc48e;--c2:rgba(246,227,180,.5);--c3:#052a1d;--glow:rgba(79,227,161,.55)}
+@keyframes breathe{50%{transform:scale(1.025)}}
+
+#num{position:relative;z-index:1;font-size:clamp(68px,21vw,112px);font-weight:200;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#ffffff 30%,rgba(255,255,255,.72));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+#unit{position:relative;z-index:1;font-size:.7rem;font-weight:600;letter-spacing:.32em;padding-left:.32em;
+  text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:.35rem}
+
+/* ===== Dugmad ===== */
+button,select{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#main{min-height:54px;min-width:12.5rem;padding:.8rem 2.2rem;border:none;border-radius:999px;
+  font-size:.95rem;font-weight:700;letter-spacing:.18em;padding-left:2.4rem;text-transform:uppercase;color:#2b1a04;
+  background:linear-gradient(180deg,#fff3d1 0%,#ecd08f 42%,#c99c4f 56%,#e9cf90 100%);
+  box-shadow:0 14px 34px -12px rgba(233,201,131,.65),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -3px 8px rgba(120,80,20,.35),0 0 0 1px rgba(255,236,190,.4);
+  transition:transform .12s,box-shadow .2s,background .3s,color .3s}
+#main:active{transform:translateY(1px) scale(.985)}
+#main.ghost{color:var(--ink);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 12px 30px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--glass-br)}
+
+/* ===== Staklene kartice ===== */
+.glass{width:100%;max-width:350px;border-radius:24px;background:var(--glass);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--glass-br);
+  box-shadow:0 24px 50px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+
+#result{display:none;padding:1.1rem 1.2rem 1rem;text-align:center;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#score{font-size:2.6rem;font-weight:250;line-height:1.05;letter-spacing:-.01em;
+  background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#score small{font-size:1rem;font-weight:500;letter-spacing:.2em;margin-left:.3rem}
+#level{display:inline-block;margin:.45rem 0 .9rem;padding:.25rem .8rem;border-radius:999px;font-size:.72rem;
+  font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#06101a;background:var(--lc,#ccc);
+  box-shadow:0 6px 18px -6px var(--lc,#ccc),inset 0 1px 0 rgba(255,255,255,.6)}
+#hist{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:74px;padding-top:14px}
+#hist .bar{position:relative;width:22px;border-radius:7px 7px 4px 4px;min-height:6px;
+  background:linear-gradient(180deg,rgba(92,200,255,.85),rgba(139,108,255,.55));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#hist .bar.last{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));box-shadow:0 0 14px -2px rgba(233,201,131,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+#hist .bar span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--muted)}
+#histLbl{margin-top:.55rem;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+
+/* Skala */
+#scale{padding:.55rem}
+.lvl{display:flex;align-items:center;gap:.75rem;padding:.55rem .7rem;border-radius:14px;font-size:.84rem;
+  color:rgba(225,235,255,.82);transition:background .3s,box-shadow .3s}
+.lvl i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--lc);
+  box-shadow:0 0 10px var(--lc),inset 0 1px 0 rgba(255,255,255,.6)}
+.lvl b{min-width:4.2rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lvl.hl{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 26%,transparent),transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 45%,transparent)}
+
+/* Podešavanja */
+#settings{padding:.85rem;display:flex;flex-direction:column;align-items:center;gap:.65rem}
+#opts{display:flex;gap:.55rem;width:100%}
+select{flex:1;min-width:0;min-height:46px;padding:.5rem 2rem .5rem 1rem;border-radius:14px;font-size:.84rem;
+  -webkit-appearance:none;appearance:none;border:1px solid var(--glass-br);
+  background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e9c983' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .85rem center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+select option{background:#0b1030;color:var(--ink)}
+#test{min-height:42px;width:100%;border-radius:14px;font-size:.84rem;font-weight:600;letter-spacing:.06em;
+  border:1px solid rgba(233,201,131,.35);background:linear-gradient(180deg,rgba(233,201,131,.14),rgba(233,201,131,.04));
+  color:var(--gold-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#test:active{transform:translateY(1px)}
+#status{font-size:.74rem;color:var(--faint);min-height:1.1em;text-align:center}
+
+#safety{max-width:340px;font-size:.7rem;line-height:1.6;color:var(--faint);text-align:center}
+#safety b{color:var(--muted);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.aurora,#circle.run{animation:none}}
 </style>
 </head>
 <body>
+<div class="bg"></div>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div class="grain"></div>
 <div id="app">
   <div id="brand">ZIRO</div>
   <div id="tagline">BOLT test</div>
 
   <div id="instr"></div>
 
-  <div id="circle" role="button" tabindex="0" aria-label="Dodirni na prvi poriv za disanjem">
-    <div id="num">0</div>
-    <div id="unit">sekundi</div>
+  <div id="stage">
+    <svg id="dial" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="gRun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36e2d0"/><stop offset=".55" stop-color="#5cc8ff"/><stop offset="1" stop-color="#8b6cff"/></linearGradient>
+        <linearGradient id="gPrep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a3"/><stop offset="1" stop-color="#ff7a9a"/></linearGradient>
+        <linearGradient id="gRes" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fe3a1"/><stop offset="1" stop-color="#e9c983"/></linearGradient>
+      </defs>
+      <g id="ticks"></g>
+      <circle class="track" cx="100" cy="100" r="88"/>
+      <circle id="prog" cx="100" cy="100" r="88" transform="rotate(-90 100 100)"/>
+    </svg>
+    <div id="circle" role="button" tabindex="0" aria-label="Dodirni na prvi poriv za disanjem">
+      <div id="num">0</div>
+      <div id="unit">sekundi</div>
+    </div>
   </div>
 
   <button id="main">Start</button>
 
-  <div id="result">
+  <div id="result" class="glass">
     <div id="score"></div>
+    <div id="level"></div>
     <div id="hist"></div>
+    <div id="histLbl">Poslednji rezultati</div>
   </div>
 
-  <div id="opts">
-    <select id="lang" aria-label="Jezik glasa">
-      <option value="sr-RS">Srpski</option>
-      <option value="hr-HR">Hrvatski</option>
-      <option value="de-AT">Deutsch</option>
-      <option value="en-US">English</option>
-    </select>
-    <select id="every" aria-label="Koliko često govori">
-      <option value="1" selected>Glas: svaka sekunda</option>
-      <option value="5">Glas: svakih 5 s</option>
-      <option value="10">Glas: svakih 10 s</option>
-      <option value="-1">Samo zvučni signal (beep)</option>
-      <option value="0">Glas: isključen</option>
-    </select>
+  <div id="scale" class="glass">
+    <div class="lvl" data-min="0"  data-max="10"   style="--lc:#ff7a9a"><i></i><b>&lt; 10 s</b><span>Nisko</span></div>
+    <div class="lvl" data-min="10" data-max="20"   style="--lc:#ffc56b"><i></i><b>10–20 s</b><span>Ispod proseka</span></div>
+    <div class="lvl" data-min="20" data-max="30"   style="--lc:#5cc8ff"><i></i><b>20–30 s</b><span>Prosek</span></div>
+    <div class="lvl" data-min="30" data-max="40"   style="--lc:#36e2d0"><i></i><b>30–40 s</b><span>Dobro</span></div>
+    <div class="lvl" data-min="40" data-max="9999" style="--lc:#4fe3a1"><i></i><b>40+ s</b><span>Odlično</span></div>
   </div>
-  <button id="test" style="min-height:40px;padding:.4rem 1.2rem;font-size:.9rem">Test zvuka</button>
-  <div id="status"></div>
 
-  <table id="scale">
-    <tr data-min="0" data-max="10"><td>&lt; 10 s</td><td>Nisko — znak da disanje treba raditi</td></tr>
-    <tr data-min="10" data-max="20"><td>10–20 s</td><td>Ispod proseka</td></tr>
-    <tr data-min="20" data-max="30"><td>20–30 s</td><td>Prosek</td></tr>
-    <tr data-min="30" data-max="40"><td>30–40 s</td><td>Dobro</td></tr>
-    <tr data-min="40" data-max="9999"><td>40+ s</td><td>Odlično</td></tr>
-  </table>
+  <div id="settings" class="glass">
+    <div id="opts">
+      <select id="lang" aria-label="Jezik glasa">
+        <option value="sr-RS">Srpski</option>
+        <option value="hr-HR">Hrvatski</option>
+        <option value="de-AT">Deutsch</option>
+        <option value="en-US">English</option>
+      </select>
+      <select id="every" aria-label="Koliko često govori">
+        <option value="1" selected>Svaka sekunda</option>
+        <option value="5">Svakih 5 s</option>
+        <option value="10">Svakih 10 s</option>
+        <option value="-1">Samo signal</option>
+        <option value="0">Bez glasa</option>
+      </select>
+    </div>
+    <button id="test">Test zvuka</button>
+    <div id="status"></div>
+  </div>
 
   <div id="safety">
     Radi sedeći i opušteno, nikad tokom vožnje ili u vodi. Posle <b>običnog</b> izdaha
@@ -123,6 +256,25 @@ td.hl{background:rgba(155,231,176,.15)}
   const instr=$('instr'), circle=$('circle'), numEl=$('num'), unitEl=$('unit'),
         mainBtn=$('main'), langSel=$('lang'), everySel=$('every'),
         statusEl=$('status'), resultEl=$('result'), scoreEl=$('score'), histEl=$('hist');
+
+  // ---- brojčanik: 60 crtica, svaka peta duža (kao na satu) ----
+  const stage = $('stage'), prog = $('prog');
+  const R = 88, CIRC = 2 * Math.PI * R;
+  (() => {
+    const g = $('ticks'), NS = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * 2 * Math.PI, major = i % 5 === 0;
+      const r1 = 96, r2 = major ? 103 : 100;
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', 100 + r1 * Math.sin(a)); l.setAttribute('y1', 100 - r1 * Math.cos(a));
+      l.setAttribute('x2', 100 + r2 * Math.sin(a)); l.setAttribute('y2', 100 - r2 * Math.cos(a));
+      l.setAttribute('class', major ? 'tick major' : 'tick');
+      g.appendChild(l);
+    }
+  })();
+  prog.style.strokeDasharray = CIRC;
+  const ring = f => { prog.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, f))); };
+  ring(0);
 
   const TXT = {
     'sr-RS': {idle:'Sedi opušteno i diši normalno oko minut.', prep:'Normalno izdahni i zatvori nos prstima.',
@@ -189,10 +341,10 @@ td.hl{background:rgba(155,231,176,.15)}
     }
   }
   function checkVoice() {
-    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo zvučni signal" ili otvori fajl u Chrome-u/Safariju.'; return; }
+    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo signal" ili otvori fajl u Chrome-u/Safariju.'; return; }
     const v = pickVoice(langSel.value);
     statusEl.textContent = voices.length === 0
-      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo zvučni signal".'
+      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo signal".'
       : v ? 'Glas: ' + v.name + ' (' + v.lang + ')'
           : 'Nema glasa za taj jezik, koristim: ' + (voices.find(x => x.default) || voices[0]).name;
   }
@@ -210,6 +362,8 @@ td.hl{background:rgba(155,231,176,.15)}
   function setPhase(p) {
     phase = p;
     circle.className = p === 'prep' ? 'prep' : p === 'run' ? 'run' : p === 'res' ? 'res' : '';
+    stage.className = circle.className;
+    mainBtn.classList.toggle('ghost', p === 'prep' || p === 'run');
     mainBtn.textContent = p === 'idle' || p === 'res' ? 'Start' : 'Prekini';
     unitEl.textContent = p === 'prep' ? 'priprema' : 'sekundi';
   }
@@ -235,16 +389,19 @@ td.hl{background:rgba(155,231,176,.15)}
         t0 = performance.now(); lastSpoken = 0;
         instr.textContent = t('stop');
         numEl.textContent = 0;
+        ring(0);
         say(t('go'));
         buzz(80);
       } else {
         numEl.textContent = Math.ceil((PREP_MS - ms) / 1000);
+        ring(ms / PREP_MS);
       }
       return;
     }
     if (phase === 'run') {
       const sec = Math.floor(ms / 1000);
       numEl.textContent = sec;
+      ring((ms % 60000) / 60000 || (ms >= 60000 ? 1 : 0));   // jedan krug = 60 s
       const every = +everySel.value;
       if (sec > lastSpoken) {
         lastSpoken = sec;
@@ -271,6 +428,7 @@ td.hl{background:rgba(155,231,176,.15)}
     clearInterval(timer);
     synth && synth.cancel();
     numEl.textContent = 0;
+    ring(0);
     setPhase('idle');
     releaseWake();
     instr.textContent = t('idle');
@@ -282,15 +440,21 @@ td.hl{background:rgba(155,231,176,.15)}
     const h = loadHist();
     h.push({ s: sec, d: new Date().toISOString() });
     try { localStorage.setItem('ziro_bolt', JSON.stringify(h.slice(-30))); } catch (e) {}
-    scoreEl.textContent = 'BOLT: ' + sec + ' s';
-    const last = h.slice(-7).map(x => x.s).join(' · ');
-    histEl.textContent = 'Poslednji rezultati: ' + last;
-    resultEl.style.display = 'block';
-    document.querySelectorAll('#scale tr').forEach(r => {
+    scoreEl.innerHTML = sec + '<small>SEK</small>';
+    let row = null;
+    document.querySelectorAll('#scale .lvl').forEach(r => {
       const hit = sec >= +r.dataset.min && sec < +r.dataset.max;
-      r.firstElementChild.classList.toggle('hl', hit);
-      r.lastElementChild.classList.toggle('hl', hit);
+      r.classList.toggle('hl', hit);
+      if (hit) row = r;
     });
+    const lvlEl = $('level');
+    lvlEl.textContent = row ? row.querySelector('span').textContent : '';
+    lvlEl.style.setProperty('--lc', row ? row.style.getPropertyValue('--lc') : '#ccc');
+    const last = h.slice(-7), max = Math.max(40, ...last.map(x => x.s));
+    histEl.innerHTML = last.map((x, i) =>
+      '<div class="bar' + (i === last.length - 1 ? ' last' : '') + '" style="height:' +
+      Math.max(8, Math.round(x.s / max * 60)) + 'px"><span>' + x.s + '</span></div>').join('');
+    resultEl.style.display = 'block';
   }
 
   // ---- događaji ----
