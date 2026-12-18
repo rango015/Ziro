@@ -54,9 +54,12 @@ body{background:transparent;overflow-x:hidden}
 
 /* ===== Brend: metalno zlato ===== */
 #brand{font-size:clamp(44px,12vw,64px);font-weight:800;letter-spacing:.2em;padding-left:.2em;line-height:1;
-  background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 42%,var(--gold-lo) 58%,#f3dca6 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 6px 18px rgba(233,201,131,.25)) drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+  color:#e9c983;text-shadow:0 2px 14px rgba(233,201,131,.35)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  #brand{background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 42%,var(--gold-lo) 58%,#f3dca6 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(0 6px 18px rgba(233,201,131,.25)) drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+}
 #tagline{display:flex;align-items:center;gap:.8rem;margin-top:-.55rem;
   font-size:.72rem;font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--muted)}
 #tagline::before,#tagline::after{content:"";width:34px;height:1px;
@@ -67,7 +70,7 @@ body{background:transparent;overflow-x:hidden}
   font-weight:400;letter-spacing:.01em}
 
 /* ===== Brojčanik + sjajna kugla ===== */
-#stage{position:relative;width:min(80vw,330px);aspect-ratio:1}
+#stage{position:relative;width:min(80vw,330px);height:min(80vw,330px);aspect-ratio:1}
 #dial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #dial .tick{stroke:rgba(214,226,255,.16);stroke-width:1;stroke-linecap:round}
 #dial .tick.major{stroke:rgba(233,201,131,.55);stroke-width:1.6}
@@ -81,7 +84,8 @@ body{background:transparent;overflow-x:hidden}
   -webkit-tap-highlight-color:transparent;outline:none;
   display:flex;align-items:center;justify-content:center;flex-direction:column;
   --c1:#3a5bd9;--c2:rgba(54,226,208,.55);--c3:#0c1240;--glow:rgba(92,140,255,.5);
-  background:
+  background-color:#1a2a8a;
+  background-image:
     radial-gradient(120% 90% at 50% 105%,var(--c2) 0%,transparent 55%),
     radial-gradient(130% 130% at 32% 22%,var(--c1) 0%,var(--c3) 72%);
   box-shadow:
@@ -107,9 +111,12 @@ body{background:transparent;overflow-x:hidden}
 
 #num{position:relative;z-index:1;font-size:clamp(68px,21vw,112px);font-weight:200;line-height:1;
   font-variant-numeric:tabular-nums;letter-spacing:-.02em;
-  background:linear-gradient(180deg,#ffffff 30%,rgba(255,255,255,.72));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+  color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  #num{background:linear-gradient(180deg,#ffffff 30%,rgba(255,255,255,.72));
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+}
 #unit{position:relative;z-index:1;font-size:.7rem;font-weight:600;letter-spacing:.32em;padding-left:.32em;
   text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:.35rem}
 
@@ -134,7 +141,10 @@ button,select{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight
 #result{display:none;padding:1.1rem 1.2rem 1rem;text-align:center;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 #score{font-size:2.6rem;font-weight:250;line-height:1.05;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  color:#f3dca6}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  #score{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+}
 #score small{font-size:1rem;font-weight:500;letter-spacing:.2em;margin-left:.3rem}
 #level{display:inline-block;margin:.45rem 0 .9rem;padding:.25rem .8rem;border-radius:999px;font-size:.72rem;
   font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#06101a;background:var(--lc,#ccc);
@@ -154,6 +164,7 @@ button,select{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight
 .lvl i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--lc);
   box-shadow:0 0 10px var(--lc),inset 0 1px 0 rgba(255,255,255,.6)}
 .lvl b{min-width:4.2rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lvl.hl{background:rgba(255,255,255,.08);}
 .lvl.hl{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 26%,transparent),transparent);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 45%,transparent)}
 
