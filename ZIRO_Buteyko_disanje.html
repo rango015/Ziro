@@ -3,75 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#020b1a">
+<meta name="theme-color" content="#0a0f26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZIRO Buteyko">
 <title>ZIRO · Buteyko disanje</title>
 <style>
+/* Ista paleta kao BOLT: ponoćna podloga · aqua/ljubičasta kugla · šampanj zlato */
+:root{
+  --ink:#eef4ff; --muted:rgba(214,226,255,.62); --faint:rgba(214,226,255,.38);
+  --gold-hi:#fff4d6; --gold:#e9c983; --gold-lo:#b8893f;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  --glass-br:rgba(255,255,255,.11);
+}
+@property --c1{syntax:'<color>';inherits:true;initial-value:#22b8cc}
+@property --c2{syntax:'<color>';inherits:true;initial-value:rgba(139,108,255,.7)}
+@property --c3{syntax:'<color>';inherits:true;initial-value:#170f4a}
+@property --glow{syntax:'<color>';inherits:true;initial-value:rgba(54,226,208,.5)}
+
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;min-height:100%;background:#020b1a;-webkit-text-size-adjust:100%;touch-action:manipulation;
-  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6f5ff}
-#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:1rem;
-  padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom))}
+html{background:#04050f;-webkit-text-size-adjust:100%;touch-action:manipulation}
+html,body{width:100%;min-height:100%;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif}
+body{background:transparent;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(1100px 700px at 8% -12%,rgba(54,226,208,.16),transparent 60%),
+    radial-gradient(900px 700px at 110% 105%,rgba(139,108,255,.22),transparent 60%),
+    linear-gradient(180deg,#0a0f26 0%,#05071a 45%,#04050f 100%)}
+.aurora{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.a1{width:60vmax;height:60vmax;left:-22vmax;top:-26vmax;background:radial-gradient(circle,rgba(54,226,208,.35),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.a2{width:55vmax;height:55vmax;right:-24vmax;bottom:-24vmax;background:radial-gradient(circle,rgba(139,108,255,.45),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.a3{width:30vmax;height:30vmax;right:-8vmax;top:18vh;background:radial-gradient(circle,rgba(233,201,131,.16),transparent 65%);animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(6vmax,5vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-6vmax,-4vmax) scale(1.1)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-#brand{font-size:clamp(38px,11vw,60px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;
-  text-shadow:0 0 40px rgba(90,160,255,.45),0 0 90px rgba(60,130,240,.22)}
-#tagline{font-size:clamp(12px,3.4vw,15px);letter-spacing:.28em;text-transform:uppercase;
-  color:rgba(190,225,255,.85);margin-top:-.9rem}
+#app{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1.1rem;
+  padding:calc(1.4rem + env(safe-area-inset-top)) 1.1rem calc(1.6rem + env(safe-area-inset-bottom))}
 
-/* Krug koji diše */
-#stage{width:min(70vw,290px);aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center}
-#ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(120,175,255,.22)}
-#orb{position:absolute;inset:0;border-radius:50%;transform:scale(.5);
-  border:2px solid rgba(170,222,255,.9);background:rgba(100,170,255,.16);
-  transition:background .3s,border-color .3s}
-#orb.out{border-color:rgba(140,235,205,.9);background:rgba(120,230,190,.14)}
-#orb.hold{border-color:rgba(255,214,140,.8);background:rgba(255,214,140,.10)}
-#center{position:relative;text-align:center;pointer-events:none}
-#num{font-size:clamp(60px,19vw,100px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
-#label{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(200,232,255,.85);margin-top:.25rem}
+/* Brend */
+#brand{font-size:clamp(44px,12vw,64px);font-weight:800;letter-spacing:.2em;padding-left:.2em;line-height:1;
+  color:#e9c983;text-shadow:0 2px 14px rgba(233,201,131,.35)}
+#tagline{display:flex;align-items:center;gap:.8rem;margin-top:-.55rem;
+  font-size:.72rem;font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--muted)}
+#tagline::before,#tagline::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(233,201,131,.7))}
+#tagline::after{transform:scaleX(-1)}
 
-#meta{font-size:.85rem;color:rgba(190,225,255,.7);min-height:1.2em;text-align:center}
+/* Brojčanik + kugla koja diše */
+#stage{position:relative;width:min(80vw,330px);height:min(80vw,330px)}
+#dial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#dial .tick{stroke:rgba(214,226,255,.16);stroke-width:1;stroke-linecap:round}
+#dial .tick.major{stroke:rgba(233,201,131,.55);stroke-width:1.6}
+#dial .track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:3}
+#prog{fill:none;stroke:url(#gRing);stroke-width:3.4;stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+#orbWrap{position:absolute;inset:12%}
+#orb{position:absolute;inset:0;border-radius:50%;transform:scale(.5);will-change:transform;
+  --c1:#22b8cc;--c2:rgba(139,108,255,.7);--c3:#170f4a;--glow:rgba(54,226,208,.5);
+  background-color:#1a4a8a;
+  background-image:
+    radial-gradient(120% 90% at 50% 105%,var(--c2) 0%,transparent 55%),
+    radial-gradient(130% 130% at 32% 22%,var(--c1) 0%,var(--c3) 72%);
+  box-shadow:inset 0 -22px 44px rgba(0,0,0,.5),inset 0 12px 28px rgba(255,255,255,.14),
+    inset 0 0 0 1px rgba(255,255,255,.12),0 34px 70px -24px var(--glow),0 0 90px -14px var(--glow);
+  transition:--c1 .8s,--c2 .8s,--c3 .8s,--glow .8s}
+#orb::before{content:"";position:absolute;top:5%;left:17%;width:66%;height:42%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.06) 70%,transparent);opacity:.5}
+#orb::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(55% 22% at 50% 96%,rgba(255,255,255,.22),transparent 70%)}
+#orb.out{--c1:#7d6cff;--c2:rgba(54,226,208,.55);--c3:#140c3e;--glow:rgba(139,108,255,.55)}
+#orb.hold{--c1:#f0b65d;--c2:rgba(255,122,154,.5);--c3:#3b1d0a;--glow:rgba(255,180,90,.5)}
+#center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;pointer-events:none}
+#num{font-size:clamp(56px,17vw,92px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums;
+  color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.45)}
+#label{font-size:.72rem;font-weight:600;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);margin-top:.4rem;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#meta{font-size:.8rem;letter-spacing:.06em;color:var(--muted);min-height:1.2em;text-align:center;font-variant-numeric:tabular-nums}
 
-/* Izbor odnosa */
-.row{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:100%;max-width:340px}
-.row .t{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,225,255,.7)}
-.seg{display:flex;gap:.4rem;width:100%;justify-content:center}
-.seg button{flex:1;min-width:0;min-height:46px;padding:0;border-radius:12px;font-size:1.05rem}
-.seg button.on{background:rgba(120,190,255,.38);border-color:rgba(190,230,255,.9);font-weight:600}
-.seg.small button{min-height:40px;font-size:.95rem}
+/* Dugmad */
+button,select{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled,select:disabled{opacity:.4;cursor:default}
+#buttons{display:flex;gap:.7rem;align-items:center}
+#main{min-height:54px;min-width:11rem;padding:.8rem 2rem .8rem 2.2rem;border:none;border-radius:999px;
+  font-size:.95rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#2b1a04;
+  background:linear-gradient(180deg,#fff3d1 0%,#ecd08f 42%,#c99c4f 56%,#e9cf90 100%);
+  box-shadow:0 14px 34px -12px rgba(233,201,131,.65),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -3px 8px rgba(120,80,20,.35),0 0 0 1px rgba(255,236,190,.4);
+  transition:transform .12s,background .3s,color .3s}
+#main:active,#reset:active{transform:translateY(1px) scale(.985)}
+#main.ghost,#reset{color:var(--ink);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 12px 30px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--glass-br)}
+#reset{min-height:54px;padding:.8rem 1.4rem;border:none;border-radius:999px;font-size:.85rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 
-#ratio{font-size:1.6rem;font-weight:600;letter-spacing:.12em}
-#presets{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;max-width:340px}
-#presets button{min-height:36px;padding:.2rem .8rem;font-size:.85rem}
-#presets button.on{background:rgba(120,190,255,.38);border-color:rgba(190,230,255,.9)}
+/* Staklene kartice */
+.glass{width:100%;max-width:350px;border-radius:24px;background:var(--glass);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--glass-br);box-shadow:0 24px 50px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+.cardT{font-size:.66rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);text-align:center}
 
-button,select{font:inherit;color:#e6f5ff;background:rgba(100,170,255,.14);
-  border:1px solid rgba(120,175,255,.35);border-radius:999px;padding:.7rem 1.6rem;
-  font-size:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:hover{background:rgba(100,170,255,.28)}
-button:disabled,select:disabled{opacity:.45;cursor:default}
-select{min-height:44px;padding:.45rem 1rem;font-size:.85rem;max-width:90vw}
-select option{background:#06142b}
+#ratioCard{padding:1rem .9rem 1.1rem;display:flex;flex-direction:column;gap:.85rem}
+#ratio{font-size:2rem;font-weight:250;letter-spacing:.12em;text-align:center;color:#f3dca6;line-height:1}
+#presets{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+#presets button{min-height:36px;padding:.25rem .8rem;border-radius:999px;font-size:.82rem;font-variant-numeric:tabular-nums;
+  border:1px solid var(--glass-br);background:rgba(255,255,255,.04)}
+.row{display:flex;flex-direction:column;gap:.4rem}
+.row .t{font-size:.62rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);padding-left:.2rem}
+.seg{display:flex;gap:.35rem;padding:.3rem;border-radius:16px;background:rgba(0,0,0,.22);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+.seg button{flex:1;min-width:0;min-height:44px;border:none;border-radius:12px;font-size:1rem;background:transparent;color:var(--muted)}
+.seg.small button{min-height:38px;font-size:.9rem}
+.seg button.on,#presets button.on{color:#2b1a04;font-weight:700;border-color:transparent;
+  background:linear-gradient(180deg,#fff3d1 0%,#ecd08f 45%,#cfa458 100%);
+  box-shadow:0 6px 16px -6px rgba(233,201,131,.7),inset 0 1px 0 rgba(255,255,255,.85)}
 
-#buttons{display:flex;gap:.8rem}
-button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-height:50px}
-#opts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
-#status{font-size:.78rem;color:rgba(190,225,255,.65);min-height:1.1em;text-align:center;max-width:340px}
-#note{max-width:340px;font-size:.72rem;line-height:1.5;color:rgba(190,225,255,.55);text-align:center}
+#settings{padding:.85rem;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+#opts{display:grid;grid-template-columns:1fr 1.35fr;gap:.5rem;width:100%}
+#dur{grid-column:1/-1}
+select{width:100%;min-width:0;min-height:46px;padding:.5rem 1.8rem .5rem .8rem;border-radius:14px;font-size:.8rem;
+  -webkit-appearance:none;appearance:none;border:1px solid var(--glass-br);
+  background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e9c983' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .7rem center}
+select option{background:#0b1030;color:var(--ink)}
+#test{min-height:42px;width:100%;border-radius:14px;font-size:.84rem;font-weight:600;letter-spacing:.06em;
+  border:1px solid rgba(233,201,131,.35);background:linear-gradient(180deg,rgba(233,201,131,.14),rgba(233,201,131,.04));color:var(--gold-hi)}
+#status{font-size:.74rem;color:var(--faint);min-height:1.1em;text-align:center}
+#note{max-width:340px;font-size:.7rem;line-height:1.6;color:var(--faint);text-align:center}
+#note b{color:var(--muted);font-weight:600}
+
+/* Prelivni tekst samo gde ga browser podržava (inače ostaje puna boja) */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  #brand{background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 42%,var(--gold-lo) 58%,#f3dca6 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(0 6px 18px rgba(233,201,131,.25)) drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+  #ratio{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+@media (prefers-reduced-motion:reduce){.aurora{animation:none}}
 </style>
 </head>
 <body>
+<div class="bg"></div>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div class="grain"></div>
 <div id="app">
   <div id="brand">ZIRO</div>
   <div id="tagline">Buteyko disanje</div>
 
   <div id="stage">
-    <div id="ring"></div>
-    <div id="orb"></div>
+    <svg id="dial" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36e2d0"/><stop offset=".55" stop-color="#8b6cff"/><stop offset="1" stop-color="#e9c983"/></linearGradient>
+      </defs>
+      <g id="ticks"></g>
+      <circle class="track" cx="100" cy="100" r="88"/>
+      <circle id="prog" cx="100" cy="100" r="88" transform="rotate(-90 100 100)"/>
+    </svg>
+    <div id="orbWrap"><div id="orb"></div></div>
     <div id="center">
       <div id="num">3 : 6</div>
       <div id="label">Spremno</div>
@@ -79,43 +167,46 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
   </div>
   <div id="meta">&nbsp;</div>
 
-  <div id="ratio">3 : 6</div>
-
-  <div id="presets"></div>
-
-  <div class="row"><div class="t">Udah (sekundi)</div><div class="seg" id="segIn"></div></div>
-  <div class="row"><div class="t">Izdah (sekundi)</div><div class="seg" id="segOut"></div></div>
-  <div class="row"><div class="t">Pauza posle izdaha</div><div class="seg small" id="segHold"></div></div>
-
   <div id="buttons">
     <button id="main">Start</button>
     <button id="reset">Reset</button>
   </div>
 
-  <div id="opts">
-    <select id="lang" aria-label="Jezik glasa">
-      <option value="sr-RS">Srpski</option>
-      <option value="hr-HR">Hrvatski</option>
-      <option value="de-AT">Deutsch</option>
-      <option value="en-US">English</option>
-    </select>
-    <select id="voice" aria-label="Zvuk">
-      <option value="full" selected>Glas: reč + brojevi</option>
-      <option value="nums">Glas: samo brojevi</option>
-      <option value="words">Glas: samo udah/izdah</option>
-      <option value="beep">Samo zvučni signal</option>
-      <option value="off">Bez zvuka</option>
-    </select>
-    <select id="dur" aria-label="Trajanje vežbe">
-      <option value="3">3 min</option>
-      <option value="5" selected>5 min</option>
-      <option value="10">10 min</option>
-      <option value="15">15 min</option>
-      <option value="0">Bez limita</option>
-    </select>
+  <div id="ratioCard" class="glass">
+    <div class="cardT">Odnos udah : izdah</div>
+    <div id="ratio">3 : 6</div>
+    <div id="presets"></div>
+    <div class="row"><div class="t">Udah (sekundi)</div><div class="seg" id="segIn"></div></div>
+    <div class="row"><div class="t">Izdah (sekundi)</div><div class="seg" id="segOut"></div></div>
+    <div class="row"><div class="t">Pauza posle izdaha</div><div class="seg small" id="segHold"></div></div>
   </div>
-  <button id="test" style="min-height:40px;padding:.4rem 1.2rem;font-size:.9rem">Test zvuka</button>
-  <div id="status"></div>
+
+  <div id="settings" class="glass">
+    <div id="opts">
+      <select id="lang" aria-label="Jezik glasa">
+        <option value="sr-RS">Srpski</option>
+        <option value="hr-HR">Hrvatski</option>
+        <option value="de-AT">Deutsch</option>
+        <option value="en-US">English</option>
+      </select>
+      <select id="voice" aria-label="Zvuk">
+        <option value="full" selected>Reč + brojevi</option>
+        <option value="nums">Samo brojevi</option>
+        <option value="words">Samo udah/izdah</option>
+        <option value="beep">Samo signal</option>
+        <option value="off">Bez zvuka</option>
+      </select>
+      <select id="dur" aria-label="Trajanje vežbe">
+        <option value="3">3 min</option>
+        <option value="5" selected>5 min</option>
+        <option value="10">10 min</option>
+        <option value="15">15 min</option>
+        <option value="0">Bez limita</option>
+      </select>
+    </div>
+    <button id="test">Test zvuka</button>
+    <div id="status"></div>
+  </div>
 
   <div id="note">
     Diši <b>kroz nos</b>, tiho i lagano — udah i izdah treba da budu mali, ne duboki.
@@ -132,6 +223,22 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
   const orb=$('orb'), numEl=$('num'), labelEl=$('label'), metaEl=$('meta'), ratioEl=$('ratio'),
         mainBtn=$('main'), resetBtn=$('reset'), langSel=$('lang'), voiceSel=$('voice'),
         durSel=$('dur'), statusEl=$('status');
+
+  // ---- brojčanik: 60 crtica + prsten napretka ----
+  const prog = $('prog'), R = 88, CIRC = 2 * Math.PI * R;
+  (() => {
+    const g = $('ticks'), NS = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * 2 * Math.PI, major = i % 5 === 0, r1 = 96, r2 = major ? 103 : 100;
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', 100 + r1 * Math.sin(a)); l.setAttribute('y1', 100 - r1 * Math.cos(a));
+      l.setAttribute('x2', 100 + r2 * Math.sin(a)); l.setAttribute('y2', 100 - r2 * Math.cos(a));
+      l.setAttribute('class', major ? 'tick major' : 'tick'); g.appendChild(l);
+    }
+  })();
+  prog.style.strokeDasharray = CIRC;
+  const ring = f => { prog.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, f))); };
+  ring(0);
 
   const WORDS = {
     'sr-RS': {in:'Udah', out:'Izdah', hold:'Pauza', ready:'Spremno', done:'Gotovo'},
@@ -193,6 +300,7 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
   const setControls = () => {
     document.querySelectorAll('.seg button, #presets button').forEach(b => b.disabled = running);
     durSel.disabled = running;
+    mainBtn.classList.toggle('ghost', running);
   };
 
   // ---- glas ----
@@ -224,10 +332,10 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
     else speakNow();
   }
   function checkVoice() {
-    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo zvučni signal".'; return; }
+    if (!synth) { statusEl.textContent = 'Ovaj browser ne podržava govor. Izaberi "Samo signal".'; return; }
     const v = pickVoice(langSel.value);
     statusEl.textContent = voices.length === 0
-      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo zvučni signal".'
+      ? 'Na uređaju nema nijednog glasa. Izaberi "Samo signal".'
       : v ? 'Glas: ' + v.name + ' (' + v.lang + ')'
           : 'Nema glasa za taj jezik, koristim: ' + (voices.find(x => x.default) || voices[0]).name;
   }
@@ -278,6 +386,7 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
     orb.className = phase === 'out' ? 'out' : phase === 'hold' ? 'hold' : '';
     numEl.textContent = sec;
     labelEl.textContent = W(phase);
+    ring(limitMin ? ms / (limitMin * 60000) : w / L);
     metaEl.textContent = fmt(ms) + (limitMin ? ' / ' + limitMin + ':00' : '') + ' · ciklus ' + (cycle + 1);
 
     const key = cycle + '-' + phase + '-' + sec;
@@ -295,6 +404,7 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
   function finish() {
     const ms = elapsed();
     running = false; clearInterval(timer);
+    ring(1);
     synth && synth.cancel();
     elapsedBefore = 0; lastKey = '';
     mainBtn.textContent = 'Start';
@@ -308,6 +418,7 @@ button#main{background:rgba(120,190,255,.3);font-weight:600;min-width:10rem;min-
 
   function reset() {
     running = false; clearInterval(timer);
+    ring(0);
     synth && synth.cancel();
     elapsedBefore = 0; lastKey = '';
     mainBtn.textContent = 'Start';

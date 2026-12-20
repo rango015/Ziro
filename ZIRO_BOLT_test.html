@@ -146,16 +146,21 @@ button,select{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight
   #score{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 }
 #score small{font-size:1rem;font-weight:500;letter-spacing:.2em;margin-left:.3rem}
-#level{display:inline-block;margin:.45rem 0 .9rem;padding:.25rem .8rem;border-radius:999px;font-size:.72rem;
+#level{display:inline-block;margin:.45rem 0 .2rem;padding:.25rem .8rem;border-radius:999px;font-size:.72rem;
   font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#06101a;background:var(--lc,#ccc);
   box-shadow:0 6px 18px -6px var(--lc,#ccc),inset 0 1px 0 rgba(255,255,255,.6)}
-#hist{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:74px;padding-top:14px}
-#hist .bar{position:relative;width:22px;border-radius:7px 7px 4px 4px;min-height:6px;
-  background:linear-gradient(180deg,rgba(92,200,255,.85),rgba(139,108,255,.55));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-#hist .bar.last{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));box-shadow:0 0 14px -2px rgba(233,201,131,.6),inset 0 1px 0 rgba(255,255,255,.7)}
-#hist .bar span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--muted)}
-#histLbl{margin-top:.55rem;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+/* Napredak */
+#progress{display:none;padding:1rem 1rem .9rem}
+.cardT{font-size:.66rem;font-weight:600;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:var(--faint);text-align:center;margin-bottom:.6rem}
+#chart{display:block;width:100%;height:auto;overflow:visible}
+#chart .zl{font-size:7px;fill:rgba(214,226,255,.42);font-family:inherit}
+#chart .xl{font-size:7.5px;fill:rgba(214,226,255,.5);font-family:inherit}
+#chart .vl{font-size:9px;font-weight:700;fill:#fff4d6;font-family:inherit}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.8rem}
+.st{padding:.55rem .3rem;border-radius:14px;text-align:center;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.st b{display:block;font-size:1.2rem;font-weight:300;font-variant-numeric:tabular-nums;color:var(--ink)}
+.st span{font-size:.58rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.st.up b{color:#4fe3a1}.st.down b{color:#ff7a9a}
 
 /* Skala */
 #scale{padding:.55rem}
@@ -220,8 +225,16 @@ select option{background:#0b1030;color:var(--ink)}
   <div id="result" class="glass">
     <div id="score"></div>
     <div id="level"></div>
-    <div id="hist"></div>
-    <div id="histLbl">Poslednji rezultati</div>
+  </div>
+
+  <div id="progress" class="glass">
+    <div class="cardT">Napredak</div>
+    <svg id="chart" viewBox="0 0 320 170" role="img" aria-label="Grafikon BOLT rezultata kroz vreme"></svg>
+    <div id="stats">
+      <div class="st" id="stBest"><b>–</b><span>Najbolji</span></div>
+      <div class="st" id="stAvg"><b>–</b><span>Prosek 7</span></div>
+      <div class="st" id="stTrend"><b>–</b><span>Trend</span></div>
+    </div>
   </div>
 
   <div id="scale" class="glass">
@@ -266,7 +279,7 @@ select option{background:#0b1030;color:var(--ink)}
   const $ = id => document.getElementById(id);
   const instr=$('instr'), circle=$('circle'), numEl=$('num'), unitEl=$('unit'),
         mainBtn=$('main'), langSel=$('lang'), everySel=$('every'),
-        statusEl=$('status'), resultEl=$('result'), scoreEl=$('score'), histEl=$('hist');
+        statusEl=$('status'), resultEl=$('result'), scoreEl=$('score');
 
   // ---- brojčanik: 60 crtica, svaka peta duža (kao na satu) ----
   const stage = $('stage'), prog = $('prog');
@@ -450,7 +463,7 @@ select option{background:#0b1030;color:var(--ink)}
   function showResult(sec) {
     const h = loadHist();
     h.push({ s: sec, d: new Date().toISOString() });
-    try { localStorage.setItem('ziro_bolt', JSON.stringify(h.slice(-30))); } catch (e) {}
+    try { localStorage.setItem('ziro_bolt', JSON.stringify(h.slice(-365))); } catch (e) {}
     scoreEl.innerHTML = sec + '<small>SEK</small>';
     let row = null;
     document.querySelectorAll('#scale .lvl').forEach(r => {
@@ -461,11 +474,62 @@ select option{background:#0b1030;color:var(--ink)}
     const lvlEl = $('level');
     lvlEl.textContent = row ? row.querySelector('span').textContent : '';
     lvlEl.style.setProperty('--lc', row ? row.style.getPropertyValue('--lc') : '#ccc');
-    const last = h.slice(-7), max = Math.max(40, ...last.map(x => x.s));
-    histEl.innerHTML = last.map((x, i) =>
-      '<div class="bar' + (i === last.length - 1 ? ' last' : '') + '" style="height:' +
-      Math.max(8, Math.round(x.s / max * 60)) + 'px"><span>' + x.s + '</span></div>').join('');
+    renderChart(h);
     resultEl.style.display = 'block';
+  }
+
+  // ---- grafikon napretka (SVG, bez biblioteka) ----
+  function renderChart(h) {
+    const card = $('progress');
+    if (!h.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    const pts = h.slice(-30);
+    const W = 320, H = 170, L = 6, Rg = 30, T = 14, B = 22;      // margine
+    const pw = W - L - Rg, ph = H - T - B;
+    const top = Math.max(45, Math.ceil((Math.max(...pts.map(x => x.s)) + 5) / 5) * 5);
+    const y = v => T + ph * (1 - v / top);
+    const x = i => pts.length === 1 ? L + pw / 2 : L + pw * i / (pts.length - 1);
+    const zones = [[0,10,'#ff7a9a','<10'],[10,20,'#ffc56b','10'],[20,30,'#5cc8ff','20'],[30,40,'#36e2d0','30'],[40,top,'#4fe3a1','40']];
+    let svg = '<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#36e2d0"/><stop offset=".6" stop-color="#5cc8ff"/><stop offset="1" stop-color="#8b6cff"/></linearGradient>' +
+      '<linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc8ff" stop-opacity=".35"/><stop offset="1" stop-color="#8b6cff" stop-opacity="0"/></linearGradient></defs>';
+    zones.forEach(([a, b, c, t]) => {                         // obojene zone skale
+      svg += '<rect x="' + L + '" y="' + y(b) + '" width="' + pw + '" height="' + (y(a) - y(b)) + '" fill="' + c + '" opacity=".07"/>';
+      svg += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(a) + '" y2="' + y(a) + '" stroke="' + c + '" stroke-opacity=".25" stroke-dasharray="2 3"/>';
+      if (a > 0) svg += '<text class="zl" x="' + (L + pw + 5) + '" y="' + (y(a) + 2.5) + '">' + a + ' s</text>';   // oznaka tačno na liniji
+    });
+    const P = pts.map((p, i) => [x(i), y(p.s)]);
+    if (P.length > 1) {
+      const line = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+      svg += '<path d="' + line + ' L' + P[P.length-1][0].toFixed(1) + ' ' + (T + ph) + ' L' + P[0][0].toFixed(1) + ' ' + (T + ph) + ' Z" fill="url(#ag)"/>';
+      svg += '<path d="' + line + '" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    P.forEach((q, i) => {
+      const last = i === P.length - 1;
+      svg += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (last ? 4.5 : 2.4) + '" fill="' + (last ? '#e9c983' : '#cfe9ff') + '"' +
+        (last ? ' stroke="#fff4d6" stroke-width="1.5"' : '') + '/>';
+    });
+    const lq = P[P.length - 1];
+    svg += '<text class="vl" text-anchor="middle" x="' + lq[0] + '" y="' + (lq[1] - 9) + '">' + pts[pts.length - 1].s + '</text>';
+    const dt = p => { const d = new Date(p.d); return isNaN(d) ? '' : d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+    const idx = pts.length === 1 ? [0] : pts.length === 2 ? [0, 1] : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+    idx.forEach(i => {
+      const anchor = pts.length === 1 ? 'middle' : i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle';
+      svg += '<text class="xl" text-anchor="' + anchor + '" x="' + x(i) + '" y="' + (H - 6) + '">' + dt(pts[i]) + '</text>';
+    });
+    $('chart').innerHTML = svg;
+
+    // statistika
+    const avg = a => a.reduce((t, p) => t + p.s, 0) / a.length;
+    const last7 = h.slice(-7), prev7 = h.slice(-14, -7);
+    $('stBest').querySelector('b').textContent = Math.max(...h.map(p => p.s)) + ' s';
+    const num = v => String(Math.round(v * 10) / 10).replace('.', ',');           // decimalni zarez
+    $('stAvg').querySelector('b').textContent = num(avg(last7)) + ' s';
+    const tr = $('stTrend');
+    if (prev7.length) {
+      const d = Math.round((avg(last7) - avg(prev7)) * 10) / 10;
+      tr.querySelector('b').textContent = (d > 0 ? '+' : '') + num(d) + ' s';
+      tr.className = 'st ' + (d > 0 ? 'up' : d < 0 ? 'down' : '');
+    } else { tr.querySelector('b').textContent = '–'; tr.className = 'st'; }
   }
 
   // ---- događaji ----
@@ -483,6 +547,7 @@ select option{background:#0b1030;color:var(--ink)}
   if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
     navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+  renderChart(loadHist());
   instr.textContent = t('idle');
   setTimeout(checkVoice, 400); checkVoice();
 })();
